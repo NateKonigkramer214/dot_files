@@ -27,7 +27,7 @@ config.font = wezterm.font("JetBrainsMono NF")
 -- and uncomment this safe one to test again:
 -- config.font = wezterm.font 'monospace'
 
-config.font_size = 14.0
+config.font_size = 12.0
 config.font_rules = {
 	{
 		italic = true,
@@ -60,8 +60,24 @@ config.default_cursor_style = "BlinkingBar"
 -- Make sure you have xclip: `sudo dnf install xclip`
 
 config.keys = {
-	{ key = "c", mods = "CTRL", action = act.CopyTo("Clipboard") },
 	{ key = " ", mods = "SHIFT", action = act.PasteFrom("Clipboard") }, -- SHIFT + SPACE
+	{
+		key = "c",
+		mods = "CTRL",
+		action = wezterm.action_callback(function(window, pane)
+			-- Get the text of the current selection
+			local selection_text = window:get_selection_text_for_pane(pane)
+
+			-- Check if the selection is empty
+			if selection_text == "" then
+				-- If no selection, send 'CTRL-C' (interrupt)
+				window:perform_action(wezterm.action.SendKey({ key = "c", mods = "CTRL" }), pane)
+			else
+				-- If there is a selection, copy it
+				window:perform_action(wezterm.action.CopyTo("ClipboardAndPrimarySelection"), pane)
+			end
+		end),
+	},
 
 	-- Panes
 	{ key = "-", mods = "ALT", action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
